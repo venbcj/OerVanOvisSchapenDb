@@ -142,7 +142,7 @@ WHERE lidId = '".mysqli_real_escape_string($db,$lidId)."' and naam = '".mysqli_r
 ") or die(mysqli_error($db));
 	while( $par = mysqli_fetch_assoc($zoek_partId)) { $insPartId = $par['partId']; }
 
-$relatie = $_POST[kzlRelatie_];	
+$relatie = $_POST['kzlRelatie_'];	
 		$insert_tblRelatie = "INSERT INTO tblRelatie SET partId = '".mysqli_real_escape_string($db,$insPartId)."', relatie = '".mysqli_real_escape_string($db,$relatie)."' ";
 
 /*echo $insert_tblRelatie.'<br>';*/	mysqli_query($db,$insert_tblRelatie) or die (mysqli_error($db));
