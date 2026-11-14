@@ -412,7 +412,7 @@ else {
 	$zoek_volwId = mysqli_query($db,"
 		SELECT max(volwId) volwId
 		FROM tblVolwas
-		WHERE ".db_null_filter(mdrId, $newmdrId) . " and " . db_null_filter(vdrId, $newvdrId) . "
+		WHERE ".db_null_filter('mdrId', $newmdrId) . " and " . db_null_filter('vdrId', $newvdrId) . "
 	") or die (mysqli_error($db));
 		while ($vw = mysqli_fetch_assoc($zoek_volwId)) { $volwId = $vw['volwId']; }
 

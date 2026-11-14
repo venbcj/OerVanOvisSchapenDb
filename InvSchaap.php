@@ -911,7 +911,7 @@ $insert_tblVolwas = " INSERT INTO tblVolwas SET mdrId = " . db_null_input($kzlOo
 $zoek_volwId = mysqli_query($db,"
 SELECT max(volwId) volwId
 FROM tblVolwas
-WHERE " . db_null_filter(mdrId,$kzlOoi) . " and " . db_null_filter(vdrId,$kzlRam) . "
+WHERE " . db_null_filter('mdrId',$kzlOoi) . " and " . db_null_filter('vdrId',$kzlRam) . "
 ") or die (mysqli_error($db));
 	
 	while ( $zv = mysqli_fetch_assoc($zoek_volwId)) { $volwId = $zv['volwId']; }

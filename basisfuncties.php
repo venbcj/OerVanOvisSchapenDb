@@ -289,7 +289,7 @@ global $db;
 $zoek_volwId = mysqli_query($db,"
 SELECT max(volwId) volwId
 FROM tblVolwas
-WHERE mdrId = '".mysqli_real_escape_string($db,$MDRID)."' and " . db_null_filter(vdrId, $VDRID) . "
+WHERE mdrId = '".mysqli_real_escape_string($db,$MDRID)."' and " . db_null_filter('vdrId', $VDRID) . "
 ") or die (mysqli_error($db));
     while ( $zv = mysqli_fetch_assoc($zoek_volwId)) { return $zv['volwId']; }
 

@@ -94,7 +94,7 @@ if (!isset($volwId)) { // Als er geen koppel en dus ook geen dekking is geregist
 $zoek_volwId = mysqli_query($db,"
 SELECT max(volwId) volwId
 FROM tblVolwas
-WHERE mdrId = '".mysqli_real_escape_string($db,$fldOoi)."' and " . db_null_filter(vdrId, $fldRam) . "
+WHERE mdrId = '".mysqli_real_escape_string($db,$fldOoi)."' and " . db_null_filter('vdrId', $fldRam) . "
 ") or die (mysqli_error($db));
 	while ( $zv = mysqli_fetch_assoc($zoek_volwId)) { $volwId = $zv['volwId']; }
 
