@@ -1276,9 +1276,9 @@ unset($index);
 
 	 if(!isset($_POST['txtSpndm'])) { $txtSpndm = $spndm; } else { $txtSpndm = $_POST['txtSpndm']; }
 	 if(!isset($_POST['txtSpnkg'])) { $txtSpnkg = $spnkg; } else { $txtSpnkg = $_POST['txtSpnkg']; }
-	 if(!isset($_POST['txtEinddm'])) { $hersdm = $afvdm; } else { $hersdm = $_POST['txtEinddm']; }
-	 if(!isset($_POST['txtAfvdm']) || isset($zetdatumterug)) { $txtAfvdm = $afvdm; unset($zetdatumterug); } else { $txtAfvdm = $_POST['txtAfvdm']; }
-	 if(!isset($_POST['txtAfvkg'])) { $txtAfvkg = $afvkg; } else { $txtAfvkg = $_POST['txtAfvkg']; }
+	 if(isset($_POST['txtEinddm'])) { $hersdm = $_POST['txtEinddm']; } else if(isset($afvdm)) { $hersdm = $afvdm; }
+	 if((isset($_POST['txtAfvdm'])) || isset($zetdatumterug)) { $txtAfvdm = $_POST['txtAfvdm']; } else if (isset($afvdm)) { $txtAfvdm = $afvdm; unset($zetdatumterug); }
+	 if(isset($_POST['txtAfvkg'])) { $txtAfvkg = $_POST['txtAfvkg']; } else if(isset($afvkg)) { $txtAfvkg = $afvkg; }
 	
 	 if(isset($_POST['txtTerugdm'])) { $txtTerugdm = $_POST['txtTerugdm']; }
 
@@ -1976,12 +1976,12 @@ if(($modtech == 0 && !isset($Nextstal) && isset($afvhis)) || (!isset($Nextstal) 
 if(isset($spndm) /*Speendatum uit historie van laatste stalId*/ && !isset($dmaanw) && !isset($Nextstal)) { if($sekse == 'ooi') { $ouder = 'moederdier'; } else if($sekse == 'ram') { $ouder = 'vaderdier'; } $optie3 = 'Aanhouden als '.$ouder; }
 
 // OPTIE 4 = Uitscharen volwassen dieren
-if($actie_afv != 'uitgeschaard' && !isset($Nextstal) && isset($dmaanw) /*isset($dmaanw) zorgt ervoor dat uitscharen lammmeren niet kan */ ) { $optie4 = 'Uitscharen'; }
+if(isset($actie_afv) && $actie_afv != 'uitgeschaard' && !isset($Nextstal) && isset($dmaanw) /*isset($dmaanw) zorgt ervoor dat uitscharen lammmeren niet kan */ ) { $optie4 = 'Uitscharen'; }
 
 // OPTIE 5 = Afleveren, verkopen of afvoeren bij herstellen
-if( (($actie_afv == 'overleden' || $actie_afv == 'uitgeschaard' || $actie_afv == 'vermist') && !isset($dmaanw) && isset($spndm))		)				  		  { $new_afvoer = 'Afleveren'; $value = 12;} 
-else if( (($actie_afv == 'overleden' || $actie_afv == 'uitgeschaard' || $actie_afv == 'vermist') && isset($dmaanw)) || (isset($dmaanw) && !isset($afvhis)) ) { $new_afvoer = 'Verkopen'; $value = 13; }
-else if(($actie_afv == 'overleden' || $actie_afv == 'uitgeschaard' || $actie_afv == 'vermist') && !isset($dmaanw) && !isset($spndm) && $modtech == 0)		  { $new_afvoer = 'Afvoeren'; $value = 12;}
+if( isset($actie_afv) && ($actie_afv == 'overleden' || $actie_afv == 'uitgeschaard' || $actie_afv == 'vermist') && !isset($dmaanw) && isset($spndm))						  		  { $new_afvoer = 'Afleveren'; $value = 12;} 
+else if( (isset($actie_afv) && ($actie_afv == 'overleden' || $actie_afv == 'uitgeschaard' || $actie_afv == 'vermist') && isset($dmaanw)) || (isset($dmaanw) && !isset($afvhis)) ) { $new_afvoer = 'Verkopen'; $value = 13; }
+else if(isset($actie_afv) && ($actie_afv == 'overleden' || $actie_afv == 'uitgeschaard' || $actie_afv == 'vermist') && !isset($dmaanw) && !isset($spndm) && $modtech == 0)		  { $new_afvoer = 'Afvoeren'; $value = 12;}
  if(isset($value)) { $optie5 = $new_afvoer; }
  
 // OPTIE 5 = Afleveren, verkopen bij aanwezige schapen
@@ -1991,10 +1991,10 @@ else if( !isset($afvhis) && isset($dmaanw) ) { $new_afvoer = 'Verkopen'; $value 
  if(isset($value)) { $optie5 = $new_afvoer; }
 
 // OPTIE 6 = Overleden
-if($actie_afv != 'overleden' || !isset($afvhis)) 		{ $optie6 = 'Overleden'; }
+if((isset($actie_afv) && $actie_afv != 'overleden') || !isset($afvhis)) 		{ $optie6 = 'Overleden'; }
 
 // OPTIE 7 = Vermissing
-if($actie_afv != 'vermist' || !isset($afvhis)) 		{ $optie7 = 'Vermist'; }
+if((isset($actie_afv) && $actie_afv != 'vermist') || !isset($afvhis)) 		{ $optie7 = 'Vermist'; }
 
 /* Einde Opties van herstellen */
 
@@ -2037,7 +2037,7 @@ WHERE stalId = '".mysqli_real_escape_string($db,$stalId)."' and h.skip = 0 and r
 <tr>
  
  <td colspan = 2> <?php if(isset($afvhis)) { ?> Herstellen : <?php  $radio = "radHerst"; } else { $radio = "radAfv"; } ?>
-	<i style= "font-size : 13px"> &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp datum : </i><input id="datepicker5" type = text name = "txtEinddm" size = 8 style= "font-size : 11px" value = <?php echo $hersdm; ?> >
+	<i style= "font-size : 13px"> &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp datum : </i><input id="datepicker5" type = text name = "txtEinddm" size = 8 style= "font-size : 11px" value = <?php if(isset($hersdm)) { echo $hersdm; } ?> >
 
 <?php if(isset($optie4) || isset($optie5) || isset($dmaanw) /* uitscharen lammeren niet mogelijk gemaakt */) { ?>
 	<i style= "font-size : 13px"> &nbsp bestemming : </i><select name= "kzlBstm" style= "width:145; font-size : 11px" >
