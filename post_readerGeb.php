@@ -4,7 +4,7 @@
  18-1-2017 : Query's aangepast n.a.v. nieuwe tblDoel  22-1-2017 : tblBezetting gewijzigd naar tblBezet 
  18-2-2017 : Controle op startdatum moeder toegevoegd 
  28-2-2017 : Ras en gewicht niet veplicht gemaakt
- 28-4-2017 : $dmafv_mdr bij elke regel leeg gemaakt. Dit veroorzaakte het afbreken van 30 regels bij ± 7 regels. 
+ 28-4-2017 : $dmAfvMdr bij elke regel leeg gemaakt. Dit veroorzaakte het afbreken van 30 regels bij ± 7 regels. 
  28-2-2018 : Opslaan dood geboren toegevoegd 
  24-6-2018 : uitvaldatum verwijderd 
  16-3-2020 : onderscheid gemaakt tussen reader Agrident en Biocontrol
@@ -31,18 +31,19 @@ function getIdFromKey($key) {
     return $array[1];
 }
 
-$array = array();
+$record = array();
 
 foreach($_POST as $key => $value) {
     
-    $array[getIdFromKey($key)][getNameFromKey($key)] = $value;
+    $record[getIdFromKey($key)][getNameFromKey($key)] = $value;
 }
-foreach($array as $recId => $id) {
+foreach($record as $recId => $id) {
 
 // Id ophalen
 //echo '<br>'.'$recId = '.$recId.'<br>'; #/#
 // Einde Id ophalen
-    
+    if(!$recId) { continue; }
+
   unset($levnr_rd);
   unset($fldRas);
   unset($fldSekse);
@@ -124,8 +125,8 @@ WHERE stalId = '".mysqli_real_escape_string($db,$fldStalIdMdr)."'
 ") or die (mysqli_error($db)); 
     
     while($zsum = mysqli_fetch_array($zoek_schaapId_ubnId_moeder))
-    { $mdrId = $zsum['schaapId']; 
-      $ubnId = $zsum['ubnId']; }
+    { $mdrSchaapId = $zsum['schaapId']; 
+      $gebruikerUbnId = $zsum['ubnId']; }
 // Einde zoek ubn van moederdier bij gebruikers met module technisch
 
     $zoek_eerste_aanvoerdatum_moeder = mysqli_query($db,"
@@ -133,7 +134,7 @@ WHERE stalId = '".mysqli_real_escape_string($db,$fldStalIdMdr)."'
     FROM (
       SELECT min(stalId) stalId
       FROM tblStal
-      WHERE lidId = '".mysqli_real_escape_string($db,$lidId)."' and schaapId = '".mysqli_real_escape_string($db,$mdrId)."'
+      WHERE lidId = '".mysqli_real_escape_string($db,$lidId)."' and schaapId = '".mysqli_real_escape_string($db,$mdrSchaapId)."'
      ) st1
      join tblHistorie h on (h.stalId = st1.stalId)
      join tblActie a on (a.actId = h.actId)
@@ -143,19 +144,19 @@ WHERE stalId = '".mysqli_real_escape_string($db,$fldStalIdMdr)."'
       FROM tblHistorie ha 
        join tblStal st on (ha.stalId = st.stalId)
        join tblSchaap s on (st.schaapId = s.schaapId)
-      WHERE actId = 2 and st1.stalId = st.stalId and h.actId = ha.actId-1 and s.schaapId = '" .mysqli_real_escape_string($db,$mdrId)/* bij aankoop incl. geboortedatum wordt geboortedatum niet getoond */. "')
+      WHERE actId = 2 and st1.stalId = st.stalId and h.actId = ha.actId-1 and s.schaapId = '" .mysqli_real_escape_string($db,$mdrSchaapId)/* bij aankoop incl. geboortedatum wordt geboortedatum niet getoond */. "')
     ") or die (mysqli_error($db)); 
     while($zeam = mysqli_fetch_array($zoek_eerste_aanvoerdatum_moeder))
     { $dmaanv_1_mdr = $zeam['datum']; }
 
-  unset($dmafv_mdr);
+  unset($dmAfvMdr);
 
     $query_datum_afvoer_moeder = mysqli_query($db,"
-    SELECT h.datum dmeind
+    SELECT h.datum dmeind, h.actId
     FROM (
       SELECT max(stalId) stalId
       FROM tblStal
-      WHERE lidId = '".mysqli_real_escape_string($db,$lidId)."' and schaapId = '".mysqli_real_escape_string($db,$mdrId)."'
+      WHERE lidId = '".mysqli_real_escape_string($db,$lidId)."' and schaapId = '".mysqli_real_escape_string($db,$mdrSchaapId)."'
     ) mst
      join tblStal st on (mst.stalId = st.stalId)
      join tblHistorie h on (h.stalId = st.stalId)
@@ -163,7 +164,8 @@ WHERE stalId = '".mysqli_real_escape_string($db,$fldStalIdMdr)."'
     WHERE a.af = 1 and h.skip = 0
     ") or die (mysqli_error($db)); 
     while($mdrdm = mysqli_fetch_array($query_datum_afvoer_moeder))
-    { $dmafv_mdr = $mdrdm['dmeind']; }
+    { $dmAfvMdr = $mdrdm['dmeind'];
+      $actIdAfvMdr = $mdrdm['actId']; }
 }
 // Einde if(isset($fldStalIdMdr)) Zoek gegevens behorende bij moederdier
 else {
@@ -175,7 +177,7 @@ WHERE lidId = '".mysqli_real_escape_string($db,$lidId)."'
 ") or die (mysqli_error($db)); 
     
     while($zu = mysqli_fetch_array($zoek_ubnId))
-    { $ubnId = $zu['ubnId']; }
+    { $gebruikerUbnId = $zu['ubnId']; }
 // Eindezoek ubn van gebruiker bij gebruikers die module technisch niet hebben.
 }
 
@@ -234,7 +236,7 @@ if(isset($fldStalIdMdr)) {
     join tblVolwas v on (l.volwId = v.volwId)
     join tblStal st on (l.schaapId = st.schaapId)
     join tblHistorie h on (h.stalId = st.stalId) 
-   WHERE v.mdrId = '".mysqli_real_escape_string($db,$mdrId)."' and h.actId = 1 and h.datum = '".mysqli_real_escape_string($db,$fldDag)."'
+   WHERE v.mdrId = '".mysqli_real_escape_string($db,$mdrSchaapId)."' and h.actId = 1 and h.datum = '".mysqli_real_escape_string($db,$fldDag)."'
  ") or die (mysqli_error($db));
   while ( $zhw = mysqli_fetch_assoc($zoek_huidige_worp)) { $volwId = $zhw['volwId']; }
 
@@ -265,7 +267,7 @@ SELECT max(v.volwId) volwId
 FROM tblVolwas v
  join tblHistorie h on (v.hisId = h.hisId)
  left join tblSchaap s on (s.volwId = v.volwId)
-WHERE h.skip = 0 and v.mdrId = '".mysqli_real_escape_string($db,$mdrId)."' and isnull(s.volwId) and date_add(h.datum, interval 145 day) > '".mysqli_real_escape_string($db,$fldDag)."'
+WHERE h.skip = 0 and v.mdrId = '".mysqli_real_escape_string($db,$mdrSchaapId)."' and isnull(s.volwId) and date_add(h.datum, interval 145 day) > '".mysqli_real_escape_string($db,$fldDag)."'
 ") or die (mysqli_error($db));
   while ( $zadr = mysqli_fetch_assoc($zoek_actuele_dekking_binnen_145dagen)) { $volwId = $zadr['volwId']; }
 
@@ -285,7 +287,7 @@ WHERE stalId = '".mysqli_real_escape_string($db,$fldStalIdMdr)."' and actId = 18
 ") or die (mysqli_error($db));
   while ( $zh = mysqli_fetch_assoc($zoek_hisId)) { $hisId = $zh['hisId']; }
 
- $insert_tblVolwas = "INSERT INTO tblVolwas set hisId = '".mysqli_real_escape_string($db,$hisId)."', mdrId = '".mysqli_real_escape_string($db,$mdrId)."' ";
+ $insert_tblVolwas = "INSERT INTO tblVolwas set hisId = '".mysqli_real_escape_string($db,$hisId)."', mdrId = '".mysqli_real_escape_string($db,$mdrSchaapId)."' ";
 
 /*echo $insert_tblVolwas.'<br>';  ##*/mysqli_query($db,$insert_tblVolwas) or die (mysqli_error($db));
   // Einde Koppel maken
@@ -293,7 +295,7 @@ WHERE stalId = '".mysqli_real_escape_string($db,$fldStalIdMdr)."' and actId = 18
  $zoek_volwId = mysqli_query($db,"
  SELECT max(volwId) volwId
  FROM tblVolwas
- WHERE mdrId = '".mysqli_real_escape_string($db,$mdrId)."'
+ WHERE mdrId = '".mysqli_real_escape_string($db,$mdrSchaapId)."'
  ") or die (mysqli_error($db));
   while ( $vw = mysqli_fetch_assoc($zoek_volwId)) { $volwId = $vw['volwId']; }
 
@@ -342,9 +344,19 @@ $updateDracht = "UPDATE tblVolwas set verloop = '".mysqli_real_escape_string($db
 unset($rel_best);
 unset($scenario);
 
-//if(!isset($dmafv_mdr)) { $dmafv_mdr = $fldDag; }
+echo '$fldDag = '.$fldDag.'<br>';
+echo '$levnr_rd = '.$levnr_rd.'<br>';
+echo '$fldStalIdMdr = '.$fldStalIdMdr.'<br>';
+echo '$dmaanv_1_mdr = '.$dmaanv_1_mdr.'<br>';
+echo '$dmAfvMdr = '.$dmAfvMdr.'<br>';
+echo '$fldHokLam = '.$fldHokLam.'<br>';
+
+
+//if(!isset($dmAfvMdr)) { $dmAfvMdr = $fldDag; }
+if($actIdAfvMdr == 10) { unset($dmAfvMdr); } //Uitgeschaarde moeders moeten niet worden beschouwd als afgevoerd. Worpregistratie moet bij deze moeders mogelijk zijn
+
 if (
- (isset($fldDag) && isset($levnr_rd) && isset($fldStalIdMdr) && $fldDag >= $dmaanv_1_mdr && (!isset($dmafv_mdr) || $fldDag <= $dmafv_mdr) && isset($fldHokLam)) // Veplichte velden bij module Technisch. Moeder is verplicht bij module technisch
+ (isset($fldDag) && isset($levnr_rd) && isset($fldStalIdMdr) && $fldDag >= $dmaanv_1_mdr && (!isset($dmAfvMdr) || $fldDag <= $dmAfvMdr) && isset($fldHokLam)) // Veplichte velden bij module Technisch. Moeder is verplicht bij module technisch
 || ($modtech == 0 && isset($fldDag) && isset($levnr_rd) ) // Veplichte velden zonder module Technisch
 ) { $scenario = 'Geboren_lam'; }
 
@@ -380,7 +392,7 @@ unset($levnr);
 }
 
 // Insert tblStal
-$insert_tblStal = "INSERT INTO tblStal set lidId = '".mysqli_real_escape_string($db,$lidId)."', ubnId = '".mysqli_real_escape_string($db,$ubnId)."', schaapId = '".mysqli_real_escape_string($db,$schaapId)."',  rel_best = " . db_null_input($rel_best) ;
+$insert_tblStal = "INSERT INTO tblStal set lidId = '".mysqli_real_escape_string($db,$lidId)."', ubnId = '".mysqli_real_escape_string($db,$gebruikerUbnId)."', schaapId = '".mysqli_real_escape_string($db,$schaapId)."',  rel_best = " . db_null_input($rel_best) ;
 /*echo "$insert_tblStal".'<br>';   ##*/mysqli_query($db,$insert_tblStal) or die (mysqli_error($db));
 // Einde Insert tblStal
 
@@ -497,9 +509,8 @@ $Melding = 'GER'; //geboren
 include "maak_request.php";
 // Einde Insert tblMeldingen
 }
-/* Bijwerken tabel impReader*/    
 
-
+/* Bijwerken tabel impReader*/ 
 $updateReader = "UPDATE impAgrident set verwerkt = 1 WHERE Id = '".mysqli_real_escape_string($db,$recId)."' " ;
     mysqli_query($db,$updateReader) or die (mysqli_error($db)); 
 
@@ -509,16 +520,13 @@ $updateReader = "UPDATE impAgrident set verwerkt = 1 WHERE Id = '".mysqli_real_e
 //   EINDE GEGEVENS INLEZEN
 // ***************************
 
-} // EINDE if ($fldKies == 1 && $fldDel == 0)
+} // EINDE if ($fldKies == 1 && $fldDel == 0 && !isset($verwerkt))
 
 
   if($fldKies == 0 && $fldDel == 1) {
-  if($reader == 'Agrident')  {
+
     $updateReader = "UPDATE impAgrident set verwerkt = 1 WHERE Id = '".mysqli_real_escape_string($db,$recId)."' " ;
-  }
-  else { 
-    $updateReader = "UPDATE impReader set verwerkt = 1 WHERE readId = '".mysqli_real_escape_string($db,$recId)."' " ; 
-  }
+
  /* echo $updateReader.'<br>';*/  mysqli_query($db,$updateReader) or die (mysqli_error($db));
  
 }
