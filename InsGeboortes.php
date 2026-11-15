@@ -642,13 +642,19 @@ FROM tblSchaap l
  join tblHistorie h on (h.stalId = st.stalId) 
 WHERE v.mdrId = '".mysqli_real_escape_string($db,$mdrId)."' and h.actId = 1 and h.skip = 0 and v.volwId > '".mysqli_real_escape_string($db,$lst_volwId)."'
  ") or die (mysqli_error($db));
-  while ( $zhw = mysqli_fetch_assoc($zoek_huidige_worp)) { $werpday = $zhw['dmwerp']; $werpdag = $zhw['werpdm']; }
+
+  $zhw = mysqli_fetch_assoc($zoek_huidige_worp);
+if($zhw) {
+   $werpday = $zhw['dmwerp'];
+   $werpdag = $zhw['werpdm'];
+}
 
 $birthday = date_create($day);
-$date_worp = date_create($werpday);
+
 
 unset($dagen_verschil_worp);
 if(isset($werpday)) {
+$date_worp = date_create($werpday);
 $verschil_gebdm_worp = date_diff($birthday, $date_worp);
 $dagen_verschil_worp = $verschil_gebdm_worp->days;
 }
@@ -660,7 +666,7 @@ echo '$dagen_verschil_worp bij '.$mdrId.' = '. $dagen_verschil_worp.'<br>'; #/#
 echo '<br>';*/ #/#
 
 
-if($dagen_verschil_worp == 0 || $dagen_verschil_worp > 183) { unset($werpdag); }
+if(isset($dagen_verschil_worp) && ($dagen_verschil_worp == 0 || $dagen_verschil_worp > 183)) { unset($werpdag); }
 
 //**********************
 //  EINDE WORPCONTROLE
@@ -748,11 +754,11 @@ else if(numeriek($levnr_rd) == 1)  { $color = 'red';  $onjuist =  "Levensnummer 
 else if(strlen($array['levnr_rd']) == 11 && strlen($levnr_rd) == 12) { $onjuist =  "Toevoeging voorloopnul levensnummer !"; }
 else if($modtech == 1 && empty($kzlHokLam))  { $color = 'red'; $onjuist = 'Het verblijf is niet ingevuld'; }
 
-if ($kzlHokLam == $hokIdOoi_in) { $boodschap_verblijf_ooi = 'Ooi zit al in '.$hoknrOoi_in.'.'; }
+if ($modtech == 1 && $actId_uit == 10 && $day_uit <= $day)  { $boodschap_verblijf_ooi = 'Ooi is uitgeschaard.'; } /* Dit is actie uitscharen binnen scenario 2b uit incident 0004244 */
+else if ($kzlHokLam == $hokIdOoi_in) { $boodschap_verblijf_ooi = 'Ooi zit al in '.$hoknrOoi_in.'.'; }
 else if ($kzlHokLam == $hokId_lambar) { $boodschap_verblijf_ooi = ''; }
 /* else if($modtech == 1 && !empty($hokIdOoi_in) && $hokIdOoi_in <> $kzlHokLam && $day_in > $day) /* twk_mutatie scenario 1 uit incident 0004244 */
 else if ($modtech == 1 && isset($dmafvmdr) && $day > $dmafvmdr)  { $boodschap_verblijf_ooi = 'Ooi is op '.$afvdmmdr.' '.strtolower($actie_af_mdr).'.'; } /* Dit is ook scenario 2 uit incident 0004244 excl. actie uitscharen */
-else if ($modtech == 1 && $actId_uit == 10 && $day_uit <= $day)  { $boodschap_verblijf_ooi = 'Ooi is uitgeschaard.'; } /* Dit is actie uitscharen binnen scenario 2b uit incident 0004244 */
 
 }
 
