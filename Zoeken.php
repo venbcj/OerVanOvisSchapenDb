@@ -588,24 +588,24 @@ $fout = "Het zoek criterium heeft geen resultaten opgeleverd. Pas het zoekcriter
 <tr><td colspan = 7 ><hr></td></tr>
 <tr><td colspan = 2 >Historie van het schaap : </td> </tr>
 <tr style = "font-size : 13px;">
- <th>Ubn<hr></th>
- <th>Datum<hr></th>
- <th>Actie<hr></th>
- <th>Generatie<hr></th>
-<!--<th>Id<hr></th>-->
- <th>Gewicht<hr></th>
- <th align = "left"> &nbsp &nbsp &nbsp Toelichting<hr></th>
- <th align = "left"> &nbsp &nbsp &nbsp Commentaar<hr></th>
+ <th><br>Ubn<hr></th>
+ <th><br>Datum<hr></th>
+ <th><br>Actie<hr></th>
+ <th><br>Generatie<hr></th>
+ <th><br>Gewicht<hr></th>
+ <th align = "left"><br> &nbsp &nbsp &nbsp Toelichting<hr></th>
+ <th align = "left"><br> &nbsp &nbsp &nbsp Commentaar<hr></th>
+ <th align = "left"> Admin.<br>afgehandeld <hr></th>
  <th align = "left"> <input type="submit" name="knpSave_" style="font-size: 11px;" value="Opslaan"> </th>
  <th width = 1></th>
 </tr>
 
 <?php if(isset($schaapId)) { // Zoekcriterium moet bestaan
 $geschiedenis = mysqli_query($db,"
-SELECT his.hisId, his.ubn, his.levensnummer, his.geslacht, his.datum, his.date, his.actId, his.actie, his.actie_if, his.kg, date_format(his.dmaanw,'%Y-%m-%d 00:00:00') dmaanw, toel.toel, his.hisId hiscom, comment
+SELECT his.hisId, his.ubn, his.levensnummer, his.geslacht, his.datum, his.date, his.actId, his.actie, his.actie_if, his.kg, date_format(his.dmaanw,'%Y-%m-%d 00:00:00') dmaanw, toel.toel, his.hisId hiscom, comment, date_format(his.dmcreate, '%d-%m-%Y') creatiedm
 FROM
 (
-	SELECT h.hisId, u.ubn, s.levensnummer, s.geslacht, date_format(h.datum, '%d-%m-%Y') datum, h.datum date, h.actId, a.actie, right(a.actie,4) actie_if, h.kg, ouder.datum dmaanw, h.comment
+	SELECT h.hisId, u.ubn, s.levensnummer, s.geslacht, date_format(h.datum, '%d-%m-%Y') datum, h.datum date, h.actId, a.actie, right(a.actie,4) actie_if, h.kg, ouder.datum dmaanw, h.comment, h.dmcreate
 	FROM tblSchaap s
 	 join tblStal st on (st.schaapId = s.schaapId)
 	 join tblUbn u on (st.ubnId = u.ubnId)
@@ -628,7 +628,7 @@ FROM
 
   union
 
-	SELECT h.hisId, u.ubn, s.levensnummer, s.geslacht, date_format(h.datum, '%d-%m-%Y') datum, h.datum date, h.actId, a.actie, right(a.actie,4) actie_if, h.kg, ouder.datum, h.comment
+	SELECT h.hisId, u.ubn, s.levensnummer, s.geslacht, date_format(h.datum, '%d-%m-%Y') datum, h.datum date, h.actId, a.actie, right(a.actie,4) actie_if, h.kg, ouder.datum, h.comment, h.dmcreate
 	FROM tblHistorie h
 	 join tblStal st on (st.stalId = h.stalId)
 	 join tblUbn u on (st.ubnId = u.ubnId)
@@ -800,7 +800,7 @@ on (his.hisId = toel.hisId)
 
 UNION 
 
-SELECT NULL hisId, u.ubn, s.levensnummer, s.geslacht, date_format(p.dmafsluit,'%d-%m-%Y') datum, p.dmafsluit date, NULL actId, 'Gevoerd' actie, NULL actie_if, NULL kg, NULL dmaanw, concat(coalesce(round(datediff(ht.datum,hv.datum) * vr.kg_st,2),0), ' kg ', lower(a.naam), ' t.b.v. ', lower(h.hoknr)) toel, NULL hiscom, NULL comment
+SELECT NULL hisId, u.ubn, s.levensnummer, s.geslacht, date_format(p.dmafsluit,'%d-%m-%Y') datum, p.dmafsluit date, NULL actId, 'Gevoerd' actie, NULL actie_if, NULL kg, NULL dmaanw, concat(coalesce(round(datediff(ht.datum,hv.datum) * vr.kg_st,2),0), ' kg ', lower(a.naam), ' t.b.v. ', lower(h.hoknr)) toel, NULL hiscom, NULL comment, NULL dmcreatehis
 FROM tblBezet b
  join tblPeriode p on (p.periId = b.periId)
  join tblHok h on (h.hokId = p.hokId)
@@ -861,7 +861,7 @@ FROM tblBezet b
 
 UNION 
 
-SELECT m.hisId, u.ubn, rs.levensnummer, s.geslacht, date_format(r.dmmeld,'%d-%m-%Y') datum, r.dmmeld date, NULL actId, 'Geboorte gemeld' actie, NULL actie_if, NULL kg, ouder.datum dmaanw, case when isnull(rs.meldnr) then concat('RVO meldt : ',rs.foutmeld) else concat('meldnr : ',rs.meldnr) end toel, NULL hiscom, NULL comment
+SELECT m.hisId, u.ubn, rs.levensnummer, s.geslacht, date_format(r.dmmeld,'%d-%m-%Y') datum, r.dmmeld date, NULL actId, 'Geboorte gemeld' actie, NULL actie_if, NULL kg, ouder.datum dmaanw, case when isnull(rs.meldnr) then concat('RVO meldt : ',rs.foutmeld) else concat('meldnr : ',rs.meldnr) end toel, NULL hiscom, NULL comment, NULL dmcreatehis
 FROM tblRequest r
  join tblMelding m on (r.reqId = m.reqId)
  join tblHistorie h on (h.hisId = m.hisId)
@@ -895,7 +895,7 @@ WHERE r.dmmeld is not null and r.code = 'GER' and u.lidId = '".mysqli_real_escap
 
 UNION 
 
-SELECT m.hisId, u.ubn, rs.levensnummer, s.geslacht, date_format(r.dmmeld,'%d-%m-%Y') datum, r.dmmeld date, NULL actId, 'Aanvoer gemeld' actie, NULL actie_if, NULL kg, ouder.datum dmaanw, case when isnull(rs.meldnr) then concat('RVO meldt : ',rs.foutmeld) else concat('meldnr : ',rs.meldnr) end toel, NULL hiscom, NULL comment
+SELECT m.hisId, u.ubn, rs.levensnummer, s.geslacht, date_format(r.dmmeld,'%d-%m-%Y') datum, r.dmmeld date, NULL actId, 'Aanvoer gemeld' actie, NULL actie_if, NULL kg, ouder.datum dmaanw, case when isnull(rs.meldnr) then concat('RVO meldt : ',rs.foutmeld) else concat('meldnr : ',rs.meldnr) end toel, NULL hiscom, NULL comment, NULL dmcreatehis
 FROM tblRequest r
  join tblMelding m on (r.reqId = m.reqId)
  join tblHistorie h on (h.hisId = m.hisId)
@@ -929,7 +929,7 @@ WHERE r.dmmeld is not null and r.code = 'AAN' and u.lidId = '".mysqli_real_escap
 
 UNION 
 
-SELECT m.hisId, u.ubn, rs.levensnummer, s.geslacht, date_format(r.dmmeld,'%d-%m-%Y') datum, r.dmmeld date, NULL actId, 'Afvoer gemeld' actie, NULL actie_if, NULL kg, ouder.datum dmaanw, case when isnull(rs.meldnr) then concat('RVO meldt : ',rs.foutmeld) else concat('meldnr : ',rs.meldnr) end toel, NULL hiscom, NULL comment
+SELECT m.hisId, u.ubn, rs.levensnummer, s.geslacht, date_format(r.dmmeld,'%d-%m-%Y') datum, r.dmmeld date, NULL actId, 'Afvoer gemeld' actie, NULL actie_if, NULL kg, ouder.datum dmaanw, case when isnull(rs.meldnr) then concat('RVO meldt : ',rs.foutmeld) else concat('meldnr : ',rs.meldnr) end toel, NULL hiscom, NULL comment, NULL dmcreatehis
 FROM tblRequest r
  join tblMelding m on (r.reqId = m.reqId)
  join tblHistorie h on (h.hisId = m.hisId)
@@ -963,7 +963,7 @@ WHERE r.dmmeld is not null and r.code = 'AFV' and u.lidId = '".mysqli_real_escap
 
 UNION 
 
-SELECT m.hisId, u.ubn, s.levensnummer, s.geslacht, date_format(r.dmmeld,'%d-%m-%Y') datum, r.dmmeld date, NULL actId, 'Uitval gemeld' actie, NULL actie_if, NULL kg, ouder.datum dmaanw, case when isnull(rs.meldnr) then concat('RVO meldt : ',rs.foutmeld) else concat('meldnr : ',rs.meldnr) end toel, NULL hiscom, NULL comment
+SELECT m.hisId, u.ubn, s.levensnummer, s.geslacht, date_format(r.dmmeld,'%d-%m-%Y') datum, r.dmmeld date, NULL actId, 'Uitval gemeld' actie, NULL actie_if, NULL kg, ouder.datum dmaanw, case when isnull(rs.meldnr) then concat('RVO meldt : ',rs.foutmeld) else concat('meldnr : ',rs.meldnr) end toel, NULL hiscom, NULL comment, NULL dmcreatehis
 FROM tblRequest r
  join tblMelding m on (r.reqId = m.reqId)
  join tblHistorie h on (h.hisId = m.hisId)
@@ -988,7 +988,7 @@ WHERE r.dmmeld is not null and r.code = 'DOO' and u.lidId = '".mysqli_real_escap
 
 UNION
 
-SELECT m.hisId, u.ubn, s.levensnummer, s.geslacht, date_format(r.dmmeld,'%d-%m-%Y') datum, r.dmmeld date, NULL actId, 'Omnummeren gemeld' actie, NULL actie_if, NULL kg, ouder.datum dmaanw, case when isnull(rs.meldnr) then concat('RVO meldt : ',rs.foutmeld) else concat('meldnr : ',rs.meldnr) end toel, NULL hiscom, NULL comment
+SELECT m.hisId, u.ubn, s.levensnummer, s.geslacht, date_format(r.dmmeld,'%d-%m-%Y') datum, r.dmmeld date, NULL actId, 'Omnummeren gemeld' actie, NULL actie_if, NULL kg, ouder.datum dmaanw, case when isnull(rs.meldnr) then concat('RVO meldt : ',rs.foutmeld) else concat('meldnr : ',rs.meldnr) end toel, NULL hiscom, NULL comment, NULL dmcreatehis
 FROM tblRequest r
  join tblMelding m on (r.reqId = m.reqId)
  join tblHistorie h on (h.hisId = m.hisId)
@@ -1013,7 +1013,7 @@ WHERE r.dmmeld is not null and r.code = 'VMD' and u.lidId = '".mysqli_real_escap
 
 UNION
 
-SELECT hisId1 hisId, mdr.ubn, mdr.levensnummer, mdr.geslacht, date_format(mdr.worp1,'%d-%m-%Y') datum, mdr.worp1 date, NULL actId, 'Eerste worp' actie, 'worp' actie_if, NULL kg, mdr.dmaanw, concat(lam.lmrn) toel, NULL hiscom, NULL comment
+SELECT hisId1 hisId, mdr.ubn, mdr.levensnummer, mdr.geslacht, date_format(mdr.worp1,'%d-%m-%Y') datum, mdr.worp1 date, NULL actId, 'Eerste worp' actie, 'worp' actie_if, NULL kg, mdr.dmaanw, concat(lam.lmrn) toel, NULL hiscom, NULL comment, NULL dmcreatehis
 FROM
  (
 	SELECT u.ubn, s.levensnummer, s.geslacht, ouder.datum dmaanw, min(hl.datum) worp1, min(hl.hisId) hisId1
@@ -1050,7 +1050,7 @@ FROM
  
 UNION
 
-SELECT hisend hisId, mdr.ubn, mdr.levensnummer, mdr.geslacht, date_format(mdr.worpend,'%d-%m-%Y') datum, mdr.worpend date, NULL actId, 'Laatste worp' actie, 'worp' actie_if, NULL kg, mdr.dmaanw, concat(lam.lmrn) toel, NULL hiscom, NULL comment
+SELECT hisend hisId, mdr.ubn, mdr.levensnummer, mdr.geslacht, date_format(mdr.worpend,'%d-%m-%Y') datum, mdr.worpend date, NULL actId, 'Laatste worp' actie, 'worp' actie_if, NULL kg, mdr.dmaanw, concat(lam.lmrn) toel, NULL hiscom, NULL comment, NULL dmcreatehis
 FROM
  (
 	SELECT u.ubn, s.levensnummer, s.geslacht, ouder.datum dmaanw, max(hl.datum) worpend, max(hl.hisId) hisend
@@ -1127,6 +1127,7 @@ while ($his = mysqli_fetch_assoc($geschiedenis)) {
 	$comm = $his['comment'];
 	
 	$lev = $his['levensnummer'];
+	$creatiedag = $his['creatiedm'];
 	?>
 
 <tr style = "font-size : 14px;">
@@ -1139,6 +1140,7 @@ while ($his = mysqli_fetch_assoc($geschiedenis)) {
  <td> <?php if($Id > 0) { ?>
 	<input type="text" name=<?php echo "txtComm_$Id"; ?> style="font-size: 11px"; size="50" value= <?php echo " \"$comm\" "; ?> > <?php } ?> 
  </td>
+ <td style = "font-size : 10px; color:grey;"> <?php echo $creatiedag; ?> </td>
 </tr>
 <?php }
 
