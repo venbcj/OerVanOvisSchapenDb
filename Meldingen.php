@@ -485,9 +485,23 @@ FROM tblRequest rq
  ) ouder on (s.schaapId = ouder.schaapId)
  left join (
 	SELECT max(rs.respId) respId, rs.reqId, s.schaapId 
-	FROM impRespons rs "
-	 .$join_tblSchaap.
-	 "join tblMelding m on (m.reqId = rs.reqId)
+	FROM (
+		SELECT max(rsp.respId) respId, rsp.reqId, s.schaapId, 'wanneer niet omgenummerd'
+		FROM impRespons rsp
+		 join tblSchaap s on (rsp.levensnummer = s.levensnummer)
+		GROUP BY rsp.reqId, rsp.levensnummer
+
+		UNION
+
+		SELECT max(rsp.respId) respId, rsp.reqId, st.schaapId, 'wanneer wel omgenummerd'
+		FROM impRespons rsp
+		 join tblHistorie h on (rsp.levensnummer = h.oud_nummer)
+		 join tblStal st on (h.stalId = st.stalId)
+		GROUP BY rsp.reqId, rsp.levensnummer
+	) id
+	 join impRespons rs using (respId)
+	 join tblSchaap s on (s.schaapId = id.schaapId)
+	 join tblMelding m on (m.reqId = rs.reqId)
 	 join tblHistorie h on (m.hisId = h.hisId)
 	 join tblStal st on (st.stalId = h.stalId)
 	 join tblUbn u on (u.ubnId = st.ubnId)
@@ -495,7 +509,7 @@ FROM tblRequest rq
 	GROUP BY rs.reqId, s.schaapId 
  ) lresp on (lresp.reqId = rq.reqId and lresp.schaapId = s.schaapId)
  left join impRespons lr on (lr.respId = lresp.respId)
-WHERE u.lidId = '".mysqli_real_escape_string($db,$lidId)."' and rq.code = '$code' and date_format(rq.dmmeld,'%Y') = '".mysqli_real_escape_string($db,$kzlJaar)."' and month(rq.dmmeld) = $mndnr and  ".$radioDel." and ".$resMeld." 
+WHERE u.lidId = '".mysqli_real_escape_string($db,$lidId)."' and rq.code = '$code' and date_format(rq.dmmeld,'%Y') = '".mysqli_real_escape_string($db,$kzlJaar)."' and month(rq.dmmeld) = $mndnr and ".$radioDel." and ".$resMeld."
 
 ORDER BY m.skip, if(isnull(m.fout),0,1), rq.dmmeld desc, u.ubn, right(s.levensnummer,$Karwerk) ") or die (mysqli_error($db));
 ?>
