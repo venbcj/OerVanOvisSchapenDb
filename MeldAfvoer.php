@@ -351,7 +351,7 @@ ORDER BY u.ubn, m.skip, if (h.datum < mhd.datum, 1, if(h.datum > (curdate() + in
 if ($dmschaap < $dmmin  || // Als datum 00-00-0000 is wordt dit hiermee afgevangen
 	$dmschaap > $maxdag ||
 	!isset($ubn_bst) 	
-) 	 {	$check = 1;	$waarschuwing = ' Dit dier wordt niet gemeld.'; } else { $check = 0; unset($waarschuwing); } 
+) 	 {	$check = 1;	$waarschuwing = ' Dit dier wordt niet gemeld.'; } else { $check = 0; $waarschuwing = ''; } 
 
 
 // Berichtgeving o.b.v. eigen foute registratie
