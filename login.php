@@ -26,6 +26,8 @@ require_once("basisfuncties.php");
 	else {*/ $Header = "header.php"; #}
 
   //$host = "localhost"; $user = "bvdvschaapovis"; $pw = "MSenWL44"; $dtb = $db_p;
+if(($url == 'https://test.oervanovis.nl/') ) {  ini_set('display_errors', '1'); }
+
 if(($url == 'https://test.oervanovis.nl/' || $url == 'https://demo.oervanovis.nl/') && $dtb == 'k36098_bvdvSchapenDb') { ?> <h3 style="color : red ;"> PAS OP : Er is connectie met de productiedatabase ! </h3> <?php }
 
  // *** ALS NIET IS INGELOGD ***
