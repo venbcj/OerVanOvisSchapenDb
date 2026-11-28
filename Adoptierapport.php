@@ -56,11 +56,8 @@ Include "login.php"; ?>
 
 				<TD valign = 'top'>
 <?php
-if (isset($_SESSION["U1"]) && isset($_SESSION["W1"]) && isset($_SESSION["I1"])) { if($modtech ==1) { ?>
+if (isset($_SESSION["U1"]) && isset($_SESSION["W1"]) && isset($_SESSION["I1"])) { if($modtech ==1) {
 
-<script src="sorteren.js"></script>
-
-	<?php
 $result = mysqli_query($db,"
 SELECT l.schaapId lamId, st.stalId stalId_lam, l.levensnummer, right(l.levensnummer,$Karwerk) werknr, 
 b_in.hisId, ho.hoknr, ht.hisId hisId_tot, ht.datum datum_tot, lower(at.actie) actie_uit,
@@ -215,8 +212,8 @@ WHERE isnull(spn.schaapId)
      <th onclick="sortTable(3)"> <br> Datum adoptie <span id="arrow3" class="inactive"></span> <hr></th>
      <th onclick="sortTable(5)">  Werknr adoptiemoeder <span id="arrow5" class="inactive"></span> <hr></th> 
      <th onclick="sortTable(6)"> <br> Verblijf adoptiemoeder <span id="arrow6" class="inactive"></span> <hr></th>
-     <th onclick="sortTable(6)"> <br> Status adoptiemoeder <span id="arrow6" class="inactive"></span> <hr></th>
-     <th onclick="sortTable(7)"> Werknr bio- logische moeder <span id="arrow7" class="inactive"></span> <hr></th>
+     <th onclick="sortTable(7)"> <br> Status adoptiemoeder <span id="arrow7" class="inactive"></span> <hr></th>
+     <th onclick="sortTable(8)"> Werknr bio- logische moeder <span id="arrow8" class="inactive"></span> <hr></th>
 
     </tr>
 </thead>
@@ -250,7 +247,7 @@ WHERE isnull(spn.schaapId)
      <td width = 100 style = "font-size:15px;"><?php echo $adopDag; ?></td>
      <td width = 100 style = "font-size:15px;"><?php echo $adop_werknr; ?></td>
      <td style = "font-size:15px;"><?php echo $verblijf_amdr; ?></td>
-     <td style = "font-size:15px;"><?php echo $status; ?></td>
+     <td style = "font-size:15px;"><?php if(isset($status)) { echo $status; } ?></td>
      <td width = 100 style = "font-size:15px;"><?php echo $bio_werknr; ?></td>
     </tr>		
 		
