@@ -54,10 +54,10 @@ FROM tblInkoop i
     SELECT v.inkId, sum(v.nutat*v.stdat) vbrat
     FROM tblVoeding v
      join tblInkoop i on (v.inkId = i.inkId)
-    WHERE i.artId = '".mysqli_real_escape_string($db,$kzlVoer)."'
+    WHERE i.artId = '".mysqli_real_escape_string($db,$fldArt)."'
     GROUP BY v.inkId
  ) n on (i.inkId = n.inkId)
-WHERE i.artId = '".mysqli_real_escape_string($db,$kzlVoer)."' and i.inkat-coalesce(n.vbrat,0) > 0
+WHERE i.artId = '".mysqli_real_escape_string($db,$fldArt)."' and i.inkat-coalesce(n.vbrat,0) > 0
 ") or die (mysqli_error($db));
 
 while ($zv = mysqli_fetch_array($zoek_voorraad_artikel))
